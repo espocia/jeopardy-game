@@ -3,11 +3,11 @@ const gameData = {
         {
             name: "MIND-BENDERS",
             clues: [
-                { value: 200, emojis: "🌀🕰️👦🏻", answer: "Inception" },
-                { value: 400, emojis: "👁️🧠💡", answer: "Eternal Sunshine" },
-                { value: 600, emojis: "🎭🔀🧠", answer: "Being John Malkovich" },
-                { value: 800, emojis: "🚪🔁🌌", answer: "Source Code" },
-                { value: 1000, emojis: "🕶️💊🔴🔵", answer: "The Matrix" }
+                { value: 200, emojis: "🕶️💊🔴🔵", answer: "The Matrix" },
+                { value: 400, emojis: "🌀🏢💤👦🏻", answer: "Inception" },
+                { value: 600, emojis: "🏝️🕵️🧠", answer: "Shutter Island" },
+                { value: 800, emojis: "🚪🔁🌌", answer: "Life of Chuck" },
+                { value: 1000, emojis: "👁️🧠💡", answer: "Eternal Sunshine" },
             ]
         },
         {
@@ -23,9 +23,9 @@ const gameData = {
         {
             name: "ALIEN ENCOUNTERS",
             clues: [
-                { value: 200, emojis: "👽🤝👦", answer: "E.T." },
+                { value: 200, emojis: "👽🚲🌕👦", answer: "E.T." },
                 { value: 400, emojis: "🚀🌌👽", answer: "Alien" },
-                { value: 600, emojis: "👩‍🚀🛸👽", answer: "Arrival" },
+                { value: 600, emojis: "🛸🌎💥", answer: "Independence Day" },
                 { value: 800, emojis: "🌈🌌👽", answer: "Color Out of Space" },
                 { value: 1000, emojis: "🐱‍🚀🚀👽", answer: "Captain Marvel" }
             ]
@@ -33,11 +33,11 @@ const gameData = {
         {
             name: "80s CHEESE",
             clues: [
-                { value: 200, emojis: "🚗⚡👦", answer: "Back to the Future" },
-                { value: 400, emojis: "👻🚫", answer: "Ghostbusters" },
-                { value: 600, emojis: "🧛🏻‍♂️🏘️", answer: "The Lost Boys" },
-                { value: 800, emojis: "👊🥋🏆", answer: "The Karate Kid" },
-                { value: 1000, emojis: "🕶️🔫🤖", answer: "The Terminator" }
+                { value: 200, emojis: "👻🚫", answer: "Ghostbusters" },           // most iconic & easy
+                { value: 400, emojis: "🚗⚡👦", answer: "Back to the Future" },    // very popular
+                { value: 600, emojis: "🕶️🔫🤖", answer: "The Terminator" },       // big franchise
+                { value: 800, emojis: "👊🥋🏆", answer: "The Karate Kid" },        // classic but slightly niche
+                { value: 1000, emojis: "🧛🏻‍♂️🏘️", answer: "The Lost Boys" }      // cult film, least known
             ]
         },
         {
@@ -46,7 +46,7 @@ const gameData = {
                 { value: 200, emojis: "🔪😶🎃", answer: "Halloween" },
                 { value: 400, emojis: "👨‍🌾🌽😶", answer: "A Quiet Place" },
                 { value: 600, emojis: "😶🏠🩸", answer: "Don't Breathe" },
-                { value: 800, emojis: "🚪👻😶", answer: "The Others" },
+                { value: 800, emojis: "🚪👦👻", answer: "The Sixth Sense" },
                 { value: 1000, emojis: "🐟👄😶", answer: "The Shape of Water" }
             ]
         },
@@ -55,7 +55,7 @@ const gameData = {
             clues: [
                 { value: 200, emojis: "🦁👑", answer: "The Lion King" },
                 { value: 400, emojis: "🐠🤡🔍", answer: "Finding Nemo" },
-                { value: 600, emojis: "🐉🎶🎤", answer: "Shrek" },
+                { value: 600, emojis: "🧅🧌👑🐉", answer: "Shrek" },
                 { value: 800, emojis: "❄️👭", answer: "Frozen" },
                 { value: 1000, emojis: "🤖🌎💔", answer: "WALL-E" }
             ]
