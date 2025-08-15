@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buzzer Bonanza!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Fredoka+One&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #e91e63;
+            --secondary-color: #ff4081;
+            --background-start: #ff9a9e;
+            --background-end: #fad0c4;
+            --font-title: 'Fredoka One', cursive;
+            --font-body: 'Poppins', sans-serif;
+            --font-gameshow: 'Press Start 2P', cursive;
+        }
+
+        body {
+            font-family: var(--font-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, var(--background-start) 0%, var(--background-end) 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .buzzer-area {
+            padding: 40px 50px;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-family: var(--font-title);
+            font-size: 3em;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            text-shadow: 2px 2px 0px #fff, 4px 4px 0px rgba(0,0,0,0.1);
+        }
+
+        #buzzer {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            color: white;
+            border: 5px solid white;
+            box-shadow: 0 10px 20px rgba(233, 30, 99, 0.4), inset 0 -5px 10px rgba(0,0,0,0.2);
+            font-family: var(--font-title);
+            font-size: 3em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+        #buzzer:hover {
+            background-color: #f50057;
+            transform: translateY(-5px);
+        }
+        #buzzer:active {
+            transform: translateY(2px) scale(0.95);
+            box-shadow: 0 5px 10px rgba(233, 30, 99, 0.4), inset 0 -3px 5px rgba(0,0,0,0.2);
+        }
+        #buzzer:disabled {
+            background-color: #9e9e9e;
+            cursor: not-allowed;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #status {
+            font-family: var(--font-gameshow);
+            font-size: 1.2em;
+            line-height: 1.5;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            background-color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            border: 3px solid #555;
+            text-shadow: 2px 2px 0 #000;
+            transition: all 0.3s ease;
+        }
+        #status.winner {
+            animation: winner-glow 1s ease-in-out infinite;
+        }
+        @keyframes winner-glow {
+            0% { box-shadow: 0 0 5px #ffdd57, 0 0 10px #ffdd57; }
+            50% { box-shadow: 0 0 20px #ffdd57, 0 0 30px #ffdd57; }
+            100% { box-shadow: 0 0 5px #ffdd57, 0 0 10px #ffdd57; }
+        }
+
+
+        .button-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .button-group button {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #eee;
+            color: #555;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .button-group button:hover {
+            background-color: #ddd;
+            transform: translateY(-2px);
+        }
+        #exit-room {
+            background-color: #ffc107;
+            color: #333;
+        }
+        #exit-room:hover {
+            background-color: #ffb300;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .modal-content h2 {
+            margin-top: 0;
+            font-family: var(--font-title);
+            color: #333;
+        }
+        .modal-content input {
+            display: block;
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 15px auto;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        .emoji-picker {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .emoji-picker span {
+            font-size: 2em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .emoji-picker span:hover, .emoji-picker span.selected {
+            transform: scale(1.3);
+        }
+        .modal-content button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #4caf50;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .modal-content button:hover {
+            background-color: #45a049;
+        }
+
+        /* Clue Modal */
+        #clue-modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        #clue-content {
+            text-align: center;
+        }
+        #clue-content .emojis {
+            font-size: 6em;
+            color: white;
+        }
+        #clue-content img {
+            max-width: 80vw;
+            max-height: 70vh;
+            border-radius: 10px;
+        }
+        #reveal-answer-button {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-family: var(--font-gameshow);
+        }
+        #close-modal {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        /* Award Points Modal Styling */
+        #award-points-modal .modal-content {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            border: 5px solid white;
+        }
+        #award-points-modal h2 {
+            font-family: var(--font-gameshow);
+            color: white;
+            text-shadow: 3px 3px 0 #000;
+            font-size: 1.8em;
+        }
+        #player-selection-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        #player-selection-list button {
+            font-family: var(--font-title);
+            font-size: 1.2em;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid rgba(255,255,255,0.5);
+            background-color: var(--secondary-color);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+        #player-selection-list button:hover {
+            transform: scale(1.05);
+            border-color: white;
+            background-color: #f50057;
+        }
+
+
+        /* Player Scores */
+        #player-scores {
+            display: none;
+        }
+
+        /* Mobile First Styles */
+        .jeopardy-board { display: none; }
+        #reset, #reset-board { display: none; }
+
+        #mute-button {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 1.5em;
+            cursor: pointer;
+            background: rgba(255,255,255,0.5);
+            padding: 8px;
+            border-radius: 50%;
+            z-index: 5000;
+        }
+
+
+        /* Desktop Styles */
+        @media (min-width: 1024px) {
+            .container {
+                display: grid;
+                grid-template-columns: 280px 1fr 350px;
+                grid-template-rows: 1fr;
+                gap: 30px;
+                align-items: center;
+                padding: 30px;
+                max-width: 1600px;
+                margin: 0 auto;
+            }
+
+            .buzzer-area {
+                flex-shrink: 0;
+            }
+            
+            #buzzer { display: none; }
+            #reset, #reset-board { display: inline-block; }
+
+            .jeopardy-board {
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                grid-template-rows: repeat(6, 1fr);
+                gap: 10px;
+                width: 100%;
+                height: 600px;
+                font-family: var(--font-title);
+                perspective: 1000px;
+            }
+            .jeopardy-board > div {
+                background-color: #060ce9;
+                color: white;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-radius: 8px;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+                font-size: 1.5em;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                transform: rotateY(-10deg);
+                transition: transform 0.4s ease;
+            }
+            .jeopardy-board:hover > div {
+                transform: rotateY(0deg);
+            }
+
+            .jeopardy-board .category {
+                background-color: #0606a9;
+                font-size: 1.1em;
+                padding: 10px;
+            }
+
+            .jeopardy-board .clue {
+                color: #ffcc00;
+                cursor: pointer;
+                transition: transform 0.2s, background-color 0.3s, color 0.3s;
+            }
+            .jeopardy-board .clue:hover {
+                transform: scale(1.05) rotateY(0deg);
+            }
+            .jeopardy-board .clue.opened {
+                background-color: #2c3e50;
+                color: #555;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+
+            #player-scores {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+                background: none;
+                box-shadow: none;
+                padding: 0;
+            }
+            #player-scores h2 { display: none; } /* Remove redundant title */
+            #scores-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                text-align: left;
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            #scores-list li {
+                background: rgba(255,255,255,0.8);
+                border-radius: 12px;
+                padding: 15px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                transition: transform 0.2s ease;
+            }
+            #scores-list li:hover {
+                transform: scale(1.05);
+            }
+            #scores-list .player-info {
+                font-size: 1.4em;
+            }
+            #scores-list .player-score {
+                font-family: var(--font-gameshow);
+                font-size: 1.5em;
+                color: var(--primary-color);
+                background-color: #333;
+                padding: 5px 10px;
+                border-radius: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio Elements -->
+    <audio id="sound-join" src="audio/sound-join.mp3" preload="auto"></audio>
+    <audio id="sound-buzz" src="audio/sound-buzz.mp3" preload="auto"></audio>
+    <audio id="sound-correct" src="audio/sound-correct.mp3" preload="auto"></audio>
+    <audio id="music-bg" src="audio/music-bg.mp3" loop preload="auto"></audio>
+
+    <div id="mute-button">🔇</div>
+
+    <!-- Welcome Modal -->
+    <div id="welcome-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Welcome to the Buzzer!</h2>
+            <p>Enter your details to join the fun.</p>
+            <input type="text" id="player-name" placeholder="Your Name" maxlength="15">
+            <div class="emoji-picker">
+                <span data-emoji="🚀">🚀</span>
+                <span data-emoji="🦄">🦄</span>
+                <span data-emoji="🤖">🤖</span>
+                <span data-emoji="🦊">🦊</span>
+                <span data-emoji="🐸">🐸</span>
+            </div>
+            <input type="password" id="password-input" placeholder="Room Password">
+            <button id="join-button">Join Room</button>
+        </div>
+    </div>
+
+    <!-- Clue Modal -->
+    <div id="clue-modal">
+        <span id="close-modal">&times;</span>
+        <div id="clue-content"></div>
+        <button id="reveal-answer-button">Reveal Answer</button>
+    </div>
+
+    <!-- Award Points Modal -->
+    <div id="award-points-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h2>Who gets the points?</h2>
+            <div id="player-selection-list"></div>
+            <button id="no-winner-button" style="margin-top: 20px; background-color: #f44336;">No Winner</button>
+        </div>
+    </div>
+
+
+    <div class="container" style="display: none;">
+        <div id="player-scores">
+            <h2>Scores</h2>
+            <ul id="scores-list"></ul>
+        </div>
+        <div class="jeopardy-board">
+            <!-- Board will be generated by JavaScript -->
+        </div>
+        <div class="buzzer-area">
+            <h1>Buzzer Bonanza!</h1>
+            <button id="buzzer">BUZZ!</button>
+            <div id="status">Connecting...</div>
+            <div class="button-group">
+                <button id="reset">Reset Buzzer</button>
+                <button id="reset-board">Reset Board</button>
+                <button id="exit-room">Exit Room</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game-data.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const buzzer = document.getElementById('buzzer');
+        const status = document.getElementById('status');
+        const resetButton = document.getElementById('reset');
+        const resetBoardButton = document.getElementById('reset-board');
+        const exitButton = document.getElementById('exit-room');
+        const welcomeModal = document.getElementById('welcome-modal');
+        const joinButton = document.getElementById('join-button');
+        const playerNameInput = document.getElementById('player-name');
+        const passwordInput = document.getElementById('password-input');
+        const emojiPicker = document.querySelector('.emoji-picker');
+        const mainContainer = document.querySelector('.container');
+        const clueModal = document.getElementById('clue-modal');
+        const clueContent = document.getElementById('clue-content');
+        const revealAnswerButton = document.getElementById('reveal-answer-button');
+        const closeModal = document.getElementById('close-modal');
+        const jeopardyBoard = document.querySelector('.jeopardy-board');
+        const scoresList = document.getElementById('scores-list');
+        const awardPointsModal = document.getElementById('award-points-modal');
+        const playerSelectionList = document.getElementById('player-selection-list');
+        const noWinnerButton = document.getElementById('no-winner-button');
+        const muteButton = document.getElementById('mute-button');
+
+        const sounds = {
+            join: document.getElementById('sound-join'),
+            buzz: document.getElementById('sound-buzz'),
+            correct: document.getElementById('sound-correct'),
+            music: document.getElementById('music-bg')
+        };
+
+        let ws;
+        let selectedEmoji = '🚀'; // Default emoji
+        let player = {};
+        let openedClues = [];
+        let currentPlayers = [];
+        let currentClueValue = 0;
+        let currentClueAnswer = '';
+        let isMuted = true;
+
+        const winnerPhrases = [
+            "Zing! {name} was lightning fast!",
+            "Wowza! {name} nailed it!",
+            "Unbelievable! {name} takes the points!",
+            "BAM! {name} with the buzzer beater!",
+            "Incredible! {name} is on fire!"
+        ];
+
+        function playSound(soundName) {
+            if (isMuted) return;
+            const sound = sounds[soundName];
+            if (sound) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("Audio play failed:", e));
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            muteButton.textContent = isMuted ? '🔇' : '🔊';
+            if (isMuted) {
+                sounds.music.pause();
+            } else {
+                sounds.music.play().catch(e => console.log("Music play failed:", e));
+            }
+        }
+        muteButton.addEventListener('click', toggleMute);
+
+
+        function generateBoard() {
+            jeopardyBoard.innerHTML = ''; // Clear existing board
+            openedClues = JSON.parse(localStorage.getItem('openedClues')) || [];
+
+            const gridItems = [];
+            
+            gameData.categories.forEach(cat => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                categoryDiv.textContent = cat.name;
+                gridItems.push(categoryDiv);
+            });
+
+            const numCluesPerCategory = gameData.categories[0].clues.length;
+            for (let i = 0; i < numCluesPerCategory; i++) {
+                gameData.categories.forEach(cat => {
+                    const clue = cat.clues[i];
+                    const clueDiv = document.createElement('div');
+                    clueDiv.className = 'clue';
+                    clueDiv.textContent = `$${clue.value}`;
+                    clueDiv.dataset.emojis = clue.emojis;
+                    clueDiv.dataset.answer = clue.answer;
+                    clueDiv.dataset.value = clue.value;
+                    if (openedClues.includes(clue.emojis)) {
+                        clueDiv.classList.add('opened');
+                    }
+                    gridItems.push(clueDiv);
+                });
+            }
+
+            gridItems.forEach(item => jeopardyBoard.appendChild(item));
+        }
+
+
+        emojiPicker.addEventListener('click', (e) => {
+            if (e.target.tagName === 'SPAN') {
+                document.querySelectorAll('.emoji-picker span').forEach(el => el.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedEmoji = e.target.dataset.emoji;
+            }
+        });
+        emojiPicker.children[0].classList.add('selected');
+
+
+        function connect(password, name, emoji) {
+            if (!password || !name || !emoji) {
+                status.textContent = 'Info missing.';
+                welcomeModal.style.display = 'flex';
+                mainContainer.style.display = 'none';
+                return;
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const host = window.location.host;
+            ws = new WebSocket(`${protocol}//${host}?password=${password}`);
+
+            ws.onopen = () => {
+                console.log('Connected to the server');
+                player = { name, emoji };
+                ws.send(JSON.stringify({ type: 'join', ...player }));
+                localStorage.setItem('buzzerPassword', password);
+                localStorage.setItem('buzzerPlayer', JSON.stringify(player));
+                welcomeModal.style.display = 'none';
+                mainContainer.style.display = '';
+                status.textContent = 'GO!';
+                if (!isMuted) {
+                    sounds.music.play().catch(e => console.log("Music play failed:", e));
+                }
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'winner') {
+                    const randomPhrase = winnerPhrases[Math.floor(Math.random() * winnerPhrases.length)];
+                    status.innerHTML = `${data.winner.emoji} ${randomPhrase.replace('{name}', data.winner.name)} ${data.winner.emoji}`;
+                    status.classList.add('winner');
+                    buzzer.disabled = true;
+                    playSound('buzz');
+                    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+                } else if (data.type === 'reset') {
+                    status.textContent = 'Buzzer Reset!';
+                    status.classList.remove('winner');
+                    buzzer.disabled = false;
+                } else if (data.type === 'players_update') {
+                    const previousPlayerCount = currentPlayers.length;
+                    currentPlayers = data.players;
+                    if (currentPlayers.length > previousPlayerCount) {
+                        playSound('join');
+                    }
+                    updateScoresDisplay();
+                } else if (data.type === 'play_sound') {
+                    playSound(data.sound);
+                }
+            };
+
+            ws.onclose = (event) => {
+                if (event.code === 1008) {
+                    alert('Connection failed: Invalid password.');
+                    localStorage.removeItem('buzzerPassword');
+                    passwordInput.value = '';
+                } else {
+                    status.textContent = 'Disconnected.';
+                }
+                console.log('Disconnected from the server');
+                buzzer.disabled = true;
+                welcomeModal.style.display = 'flex';
+                mainContainer.style.display = 'none';
+                sounds.music.pause();
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                status.textContent = 'Connection error.';
+            };
+        }
+
+        function updateScoresDisplay() {
+            scoresList.innerHTML = '';
+            currentPlayers
+                .filter(p => p.name.toLowerCase() !== 'master')
+                .forEach(p => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="player-info">${p.emoji} ${p.name}</span> <span class="player-score">${p.score}</span>`;
+                    scoresList.appendChild(li);
+                });
+        }
+
+        if(buzzer) {
+            buzzer.addEventListener('click', () => {
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'buzz' }));
+                }
+            });
+        }
+
+        resetButton.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'reset' }));
+            }
+        });
+
+        resetBoardButton.addEventListener('click', () => {
+            localStorage.removeItem('openedClues');
+            generateBoard();
+        });
+
+        exitButton.addEventListener('click', () => {
+            localStorage.removeItem('buzzerPassword');
+            localStorage.removeItem('buzzerPlayer');
+            if (ws) {
+                ws.close();
+            }
+            welcomeModal.style.display = 'flex';
+            mainContainer.style.display = 'none';
+        });
+
+        joinButton.addEventListener('click', () => {
+            // This is the first direct user interaction, so we can unlock audio.
+            if (isMuted) {
+                sounds.music.muted = true; // Keep it muted if the user chose so
+            }
+            Object.values(sounds).forEach(sound => {
+                sound.play().then(() => sound.pause()).catch(() => {});
+                sound.currentTime = 0;
+            });
+
+            const name = playerNameInput.value.trim();
+            const password = passwordInput.value.trim();
+            if (!name) {
+                alert('Please enter your name!');
+                return;
+            }
+            if (!password) {
+                alert('Please enter the password!');
+                return;
+            }
+            connect(password, name, selectedEmoji);
+        });
+
+        // Jeopardy board logic
+        jeopardyBoard.addEventListener('click', (e) => {
+            if (e.target.classList.contains('clue') && !e.target.classList.contains('opened')) {
+                const emojis = e.target.dataset.emojis;
+                currentClueAnswer = e.target.dataset.answer;
+                currentClueValue = parseInt(e.target.dataset.value, 10);
+                
+                clueContent.innerHTML = `<div class="emojis">${emojis}</div>`;
+                revealAnswerButton.style.display = 'block';
+                clueModal.style.display = 'flex';
+
+                // Reset buzzers for everyone
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'reset' }));
+                }
+
+                e.target.classList.add('opened');
+                openedClues.push(emojis);
+                localStorage.setItem('openedClues', JSON.stringify(openedClues));
+            }
+        });
+
+        revealAnswerButton.addEventListener('click', () => {
+            const answerImageUrl = `https://placehold.co/600x400/000000/FFFFFF/png?text=${encodeURIComponent(currentClueAnswer)}`;
+            clueContent.innerHTML = `<img src="${answerImageUrl}" alt="Answer: ${currentClueAnswer}">`;
+            revealAnswerButton.style.display = 'none';
+        });
+
+        closeModal.addEventListener('click', () => {
+            clueModal.style.display = 'none';
+            if (player.name.toLowerCase() === 'master') {
+                showAwardPointsModal();
+            }
+        });
+
+        function showAwardPointsModal() {
+            playerSelectionList.innerHTML = '';
+            currentPlayers
+                .filter(p => p.name.toLowerCase() !== 'master')
+                .forEach(p => {
+                    const button = document.createElement('button');
+                    button.textContent = `${p.emoji} ${p.name}`;
+                    button.dataset.playerId = p.id;
+                    button.onclick = () => awardPoints(p.id);
+                    playerSelectionList.appendChild(button);
+                });
+            awardPointsModal.style.display = 'flex';
+        }
+
+        function awardPoints(playerId) {
+            ws.send(JSON.stringify({ type: 'award_points', playerId, points: currentClueValue }));
+            if (player.name.toLowerCase() === 'master') {
+                ws.send(JSON.stringify({ type: 'play_sound', sound: 'correct' }));
+            }
+            awardPointsModal.style.display = 'none';
+        }
+
+        noWinnerButton.addEventListener('click', () => {
+            awardPointsModal.style.display = 'none';
+        });
+
+        // Close modal if clicking outside the content
+        clueModal.addEventListener('click', (e) => {
+            if (e.target === clueModal) {
+                clueModal.style.display = 'none';
+                if (player.name.toLowerCase() === 'master') {
+                    showAwardPointsModal();
+                }
+            }
+        });
+
+
+        // Auto-connect and initialize
+        generateBoard();
+        const savedPassword = localStorage.getItem('buzzerPassword');
+        const savedPlayer = JSON.parse(localStorage.getItem('buzzerPlayer'));
+        if (savedPassword && savedPlayer) {
+            connect(savedPassword, savedPlayer.name, savedPlayer.emoji);
+        }
+    });
+    </script>
+</body>
+</html>
