@@ -101,6 +101,20 @@ wss.on('connection', (ws, req) => {
                 broadcastPlayerUpdates();
             }
 
+            if (parsedMessage.type === 'edit_score') {
+                const sender = clients.get(ws);
+                if (sender && sender.name.toLowerCase() === 'master') {
+                    const { playerId, newScore } = parsedMessage;
+                    for (const clientData of clients.values()) {
+                        if (clientData.id === playerId) {
+                            clientData.score = newScore;
+                            break;
+                        }
+                    }
+                    broadcastPlayerUpdates();
+                }
+            }
+
             if (parsedMessage.type === 'play_sound') {
                 broadcast({ type: 'play_sound', sound: parsedMessage.sound });
             }
